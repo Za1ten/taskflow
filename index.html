@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angular Task Manager — Portfolio Project</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a25;
+    --border: #2a2a3a;
+    --accent: #7c6aff;
+    --accent2: #ff6a9e;
+    --accent3: #6affb8;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --ts: #3178c6;
+    --ng: #dd0031;
+    --rx: #b7178c;
+    --ngrx: #ba2bd2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .header-inner { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+
+  .project-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,106,255,0.1); border: 1px solid rgba(124,106,255,0.3);
+    border-radius: 4px; padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+
+  .subtitle { color: var(--muted); font-size: 16px; margin-top: 12px; max-width: 480px; line-height: 1.6; }
+
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill {
+    padding: 4px 12px; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+    border: 1px solid;
+  }
+  .pill-ts   { color: #5ba0e0; border-color: rgba(49,120,198,0.4); background: rgba(49,120,198,0.08); }
+  .pill-ng   { color: #ff6b7a; border-color: rgba(221,0,49,0.4); background: rgba(221,0,49,0.08); }
+  .pill-rx   { color: #e06bcc; border-color: rgba(183,23,140,0.4); background: rgba(183,23,140,0.08); }
+  .pill-ngrx { color: #d46be0; border-color: rgba(186,43,210,0.4); background: rgba(186,43,210,0.08); }
+  .pill-sig  { color: #6be0b4; border-color: rgba(106,255,184,0.4); background: rgba(106,255,184,0.08); }
+  .pill-ws   { color: #e0d46b; border-color: rgba(224,212,107,0.4); background: rgba(224,212,107,0.08); }
+  .pill-test { color: #6bace0; border-color: rgba(107,172,224,0.4); background: rgba(107,172,224,0.08); }
+
+  .stats { display: flex; gap: 32px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* ── NAV TABS ── */
+  .tabs {
+    display: flex; gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { color: var(--text); background: var(--surface2); border-color: var(--border); }
+  .tab.active .tab-dot { background: var(--accent3); }
+  .tab-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); margin-right: 7px; }
+
+  /* ── PANELS ── */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── ARCH OVERVIEW ── */
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+  .arch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .arch-card:hover { border-color: rgba(124,106,255,0.4); transform: translateY(-2px); }
+
+  .arch-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .arch-icon { font-size: 20px; }
+  .arch-title { font-size: 14px; font-weight: 700; letter-spacing: 0.03em; }
+  .arch-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .arch-files { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .arch-file {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--accent); background: rgba(124,106,255,0.06);
+    border: 1px solid rgba(124,106,255,0.15);
+    border-radius: 4px; padding: 3px 8px;
+    display: inline-block; width: fit-content;
+  }
+
+  /* ── CODE BLOCKS ── */
+  .file-viewer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .file-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .file-name {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .file-name::before {
+    content: '';
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 2px; background: var(--accent); opacity: 0.7;
+  }
+  .file-type {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    padding: 2px 8px; border-radius: 3px; letter-spacing: 0.08em;
+  }
+  .ft-ts   { background: rgba(49,120,198,0.15); color: #5ba0e0; }
+  .ft-spec { background: rgba(106,255,184,0.1); color: var(--accent3); }
+  .ft-html { background: rgba(255,106,158,0.1); color: var(--accent2); }
+  .ft-scss { background: rgba(186,43,210,0.1); color: #d46be0; }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    tab-size: 2;
+    color: #c8c8d8;
+  }
+
+  /* Syntax highlight */
+  .kw   { color: #c792ea; }
+  .fn   { color: #82aaff; }
+  .cls  { color: #ffcb6b; }
+  .str  { color: #c3e88d; }
+  .num  { color: #f78c6c; }
+  .cmt  { color: #546e7a; font-style: italic; }
+  .dec  { color: #89ddff; }
+  .type { color: #ffcb6b; }
+  .op   { color: #89ddff; }
+  .prop { color: #ff9cac; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── DEMO UI ── */
+  .demo-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .demo-bar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .demo-title { font-size: 12px; color: var(--muted); margin-left: 8px; font-family: 'JetBrains Mono', monospace; }
+  .demo-body { padding: 24px; }
+
+  .task-app { display: grid; grid-template-columns: 220px 1fr; gap: 20px; min-height: 420px; }
+
+  .task-sidebar {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+  }
+  .sidebar-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; color: var(--muted);
+    transition: all 0.15s; margin-bottom: 2px;
+  }
+  .sidebar-item:hover, .sidebar-item.active { background: rgba(124,106,255,0.1); color: var(--text); }
+  .sidebar-item.active { color: var(--accent); }
+  .sidebar-count {
+    margin-left: auto;
+    background: rgba(124,106,255,0.2); color: var(--accent);
+    border-radius: 10px; padding: 1px 7px; font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .task-main { display: flex; flex-direction: column; gap: 12px; }
+
+  .task-toolbar {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .task-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 9px 14px;
+    color: var(--text); font-family: 'Syne', sans-serif; font-size: 13px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .task-input:focus { border-color: var(--accent); }
+  .task-input::placeholder { color: var(--muted); }
+  .add-btn {
+    background: var(--accent); color: white;
+    border: none; border-radius: 6px; padding: 9px 18px;
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .add-btn:hover { opacity: 0.85; }
+
+  .task-filters { display: flex; gap: 6px; }
+  .filter-btn {
+    padding: 4px 12px; border-radius: 4px; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    transition: all 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active { background: rgba(124,106,255,0.1); border-color: rgba(124,106,255,0.3); color: var(--text); }
+
+  .task-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+  .task-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .task-item:hover { border-color: rgba(124,106,255,0.3); }
+  .task-item.done { opacity: 0.5; }
+
+  .task-check {
+    width: 18px; height: 18px; border-radius: 5px;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .task-item.done .task-check { background: var(--accent3); border-color: var(--accent3); color: #0a0a0f; font-size: 11px; }
+
+  .task-text { flex: 1; font-size: 13px; }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+
+  .task-priority {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .pri-high { background: #ff6a6a; box-shadow: 0 0 6px rgba(255,106,106,0.5); }
+  .pri-mid  { background: #ffb86a; }
+  .pri-low  { background: var(--accent3); }
+
+  .task-meta { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .ws-indicator {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: auto; padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .ws-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); animation: pulse 1.5s infinite; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .flow-row { display: flex; align-items: stretch; gap: 0; }
+  .flow-box {
+    flex: 1; background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px;
+    text-align: center; margin: 4px;
+    transition: border-color 0.2s;
+  }
+  .flow-box:hover { border-color: rgba(124,106,255,0.4); }
+  .flow-box-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .flow-box-sub { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; padding: 0 4px; }
+  .flow-sep { height: 20px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; }
+  .flow-col { display: flex; flex-direction: column; }
+
+  .fb-ng   { border-color: rgba(221,0,49,0.3) !important; }
+  .fb-ng .flow-box-title { color: #ff6b7a; }
+  .fb-ngrx { border-color: rgba(186,43,210,0.3) !important; }
+  .fb-ngrx .flow-box-title { color: #d46be0; }
+  .fb-rx   { border-color: rgba(183,23,140,0.3) !important; }
+  .fb-rx .flow-box-title  { color: #e06bcc; }
+  .fb-sig  { border-color: rgba(106,255,184,0.3) !important; }
+  .fb-sig .flow-box-title { color: var(--accent3); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .task-app { grid-template-columns: 1fr; }
+    .task-sidebar { display: none; }
+    .stats { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="project-badge">
+          <span class="badge-dot"></span>
+          Portfolio Project · Angular 17+
+        </div>
+        <h1>Task<span>Flow</span></h1>
+        <p class="subtitle">Полнофункциональный Task Manager — портфолио-проект, демонстрирующий Angular best practices.</p>
+        <div class="tech-pills">
+          <span class="pill pill-ts">TypeScript</span>
+          <span class="pill pill-ng">Angular 17</span>
+          <span class="pill pill-rx">RxJS</span>
+          <span class="pill pill-ngrx">NgRx</span>
+          <span class="pill pill-sig">Signals</span>
+          <span class="pill pill-ws">WebSocket</span>
+          <span class="pill pill-test">Testing</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-num">7</div><div class="stat-label">Technologies</div></div>
+        <div class="stat"><div class="stat-num">12</div><div class="stat-label">Files</div></div>
+        <div class="stat"><div class="stat-num">~900</div><div class="stat-label">Lines</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('overview')"><span class="tab-dot"></span>Overview</div>
+    <div class="tab" onclick="switchTab('demo')"><span class="tab-dot"></span>Live Demo</div>
+    <div class="tab" onclick="switchTab('models')"><span class="tab-dot"></span>Models + State</div>
+    <div class="tab" onclick="switchTab('components')"><span class="tab-dot"></span>Components</div>
+    <div class="tab" onclick="switchTab('services')"><span class="tab-dot"></span>Services</div>
+    <div class="tab" onclick="switchTab('ngrx')"><span class="tab-dot"></span>NgRx Store</div>
+    <div class="tab" onclick="switchTab('signals')"><span class="tab-dot"></span>Signals</div>
+    <div class="tab" onclick="switchTab('tests')"><span class="tab-dot"></span>Tests</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ OVERVIEW ═══ -->
+  <div id="panel-overview" class="panel active">
+    <div class="section-label">Структура проекта</div>
+    <div class="arch-grid">
+      <div class="arch-card">
+        <div class="arch-card-header"><span class="arch-icon">🗂</span><span class="arch-title">Models & Interfaces</span></div>
+        <div class="arch-desc">TypeScript типы для задач, пользователей, фильтров и WebSocket-событий.</div>
+        <div class="arch-files">
+          <span class="arch-file">task.model.ts</span>
+          <span class="arch-file">user.model.ts</span>
+          <span class="arch-file">ws-event.model.ts</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-card-header"><span class="arch-icon">🔴</span><span class="arch-title">NgRx Store</span></div>
+        <div class="arch-desc">Actions, Reducers, Selectors и Effects для управления глобальным состоянием.</div>
+        <div class="arch-files">
+          <span class="arch-file">task.actions.ts</span>
+          <span class="arch-file">task.reducer.ts</span>
+          <span class="arch-file">task.selectors.ts</span>
+          <span class="arch-file">task.effects.ts</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-card-header"><span class="arch-icon">⚡</span><span class="arch-title">Angular Signals</span></div>
+        <div class="arch-desc">Реактивные сигналы для локального UI-состояния (фильтры, поиск) без NgRx overhead.</div>
+        <div class="arch-files">
+          <span class="arch-file">task-filter.component.ts</span>
+          <span class="arch-file">task-search.component.ts</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-card-header"><span class="arch-icon">🌐</span><span class="arch-title">Services</span></div>
+        <div class="arch-desc">HTTP + WebSocket сервисы с RxJS операторами для real-time обновлений задач.</div>
+        <div class="arch-files">
+          <span class="arch-file">task.service.ts</span>
+          <span class="arch-file">ws.service.ts</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-card-header"><span class="arch-icon">🧩</span><span class="arch-title">Components</span></div>
+        <div class="arch-desc">Smart/Dumb компоненты: TaskList (container) + TaskItem, TaskForm (presentational).</div>
+        <div class="arch-files">
+          <span class="arch-file">task-list.component.ts</span>
+          <span class="arch-file">task-item.component.ts</span>
+          <span class="arch-file">task-form.component.ts</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-card-header"><span class="arch-icon">🧪</span><span class="arch-title">Tests</span></div>
+        <div class="arch-desc">Unit-тесты компонентов, сервисов и NgRx reducer/selector с Jest & TestBed.</div>
+        <div class="arch-files">
+          <span class="arch-file">task.reducer.spec.ts</span>
+          <span class="arch-file">task.service.spec.ts</span>
+          <span class="arch-file">task-list.component.spec.ts</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+      <div class="section-label">Data Flow</div>
+      <div class="flow">
+        <div class="flow-row">
+          <div class="flow-box fb-ng"><div class="flow-box-title">Component</div><div class="flow-box-sub">TaskListComponent</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box fb-ngrx"><div class="flow-box-title">Action</div><div class="flow-box-sub">dispatch(loadTasks)</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box fb-ngrx"><div class="flow-box-title">Effect</div><div class="flow-box-sub">TaskEffects</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box fb-rx"><div class="flow-box-title">Service</div><div class="flow-box-sub">TaskService + HTTP</div></div>
+        </div>
+        <div class="flow-sep">↓</div>
+        <div class="flow-row" style="flex-direction: row-reverse;">
+          <div class="flow-box fb-ng"><div class="flow-box-title">Template</div><div class="flow-box-sub">async pipe / Signal</div></div>
+          <div class="flow-arrow">←</div>
+          <div class="flow-box fb-ngrx"><div class="flow-box-title">Selector</div><div class="flow-box-sub">selectFilteredTasks</div></div>
+          <div class="flow-arrow">←</div>
+          <div class="flow-box fb-ngrx"><div class="flow-box-title">Reducer</div><div class="flow-box-sub">task.reducer</div></div>
+          <div class="flow-arrow">←</div>
+          <div class="flow-box fb-rx"><div class="flow-box-title">Response</div><div class="flow-box-sub">Observable&lt;Task[]&gt;</div></div>
+        </div>
+        <div class="flow-sep">↕ real-time</div>
+        <div class="flow-row">
+          <div class="flow-box fb-rx" style="flex: 0 1 200px;"><div class="flow-box-title">WebSocket</div><div class="flow-box-sub">WsService + Subject</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box fb-sig" style="flex: 1;"><div class="flow-box-title">Signal / Store update</div><div class="flow-box-sub">toSignal(ws.events$) — реактивное обновление без polling</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ DEMO ═══ -->
+  <div id="panel-demo" class="panel">
+    <div class="section-label">Интерактивный UI preview</div>
+    <div class="demo-wrap">
+      <div class="demo-bar">
+        <div class="demo-dot" style="background:#ff6b7a"></div>
+        <div class="demo-dot" style="background:#ffb86a"></div>
+        <div class="demo-dot" style="background:#6bce7a"></div>
+        <span class="demo-title">localhost:4200 — TaskFlow App</span>
+      </div>
+      <div class="demo-body">
+        <div class="task-app">
+          <div class="task-sidebar">
+            <div class="sidebar-title">Workspace</div>
+            <div class="sidebar-item active">📋 All Tasks <span class="sidebar-count">5</span></div>
+            <div class="sidebar-item">🔥 High Priority <span class="sidebar-count">2</span></div>
+            <div class="sidebar-item">✅ Completed <span class="sidebar-count">1</span></div>
+            <div class="sidebar-item">📅 Today</div>
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+              <div class="sidebar-title">Labels</div>
+              <div class="sidebar-item">🔵 Feature</div>
+              <div class="sidebar-item">🟣 Bug</div>
+              <div class="sidebar-item">🟡 Refactor</div>
+            </div>
+            <div class="ws-indicator" style="margin-top: 20px;">
+              <span class="ws-dot"></span> WS Connected
+            </div>
+          </div>
+          <div class="task-main">
+            <div class="task-toolbar">
+              <input class="task-input" placeholder="Add a new task..." id="newTask" onkeydown="if(event.key==='Enter')addTask()">
+              <button class="add-btn" onclick="addTask()">+ Add</button>
+            </div>
+            <div class="task-filters">
+              <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+              <button class="filter-btn" onclick="setFilter(this,'active')">Active</button>
+              <button class="filter-btn" onclick="setFilter(this,'done')">Done</button>
+            </div>
+            <div class="task-list" id="taskList">
+              <!-- tasks injected by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ MODELS ═══ -->
+  <div id="panel-models" class="panel">
+    <div class="section-label">TypeScript Models</div>
+
+    <div class="file-viewer">
+      <div class="file-header">
+        <span class="file-name">task.model.ts</span>
+        <span class="file-type ft-ts">TS</span>
+      </div>
+      <pre><span class="cmt">// models/task.model.ts</span>
+
+<span class="kw">export type</span> <span class="type">Priority</span> <span class="op">=</span> <span class="str">'low'</span> <span class="op">|</span> <span class="str">'medium'</span> <span class="op">|</span> <span class="str">'high'</span>;
+<span class="kw">export type</span> <span class="type">TaskStatus</span> <span class="op">=</span> <span class="str">'todo'</span> <span class="op">|</span> <span class="str">'in-progress'</span> <span class="op">|</span> <span class="str">'done'</span>;
+
+<span class="kw">export interface</span> <span class="type">Task</span> {
+  <span class="prop">id</span>:          <span class="type">string</span>;
+  <span class="prop">title</span>:       <span class="type">string</span>;
+  <span class="prop">description</span>: <span class="type">string</span>;
+  <span class="prop">status</span>:      <span class="type">TaskStatus</span>;
+  <span class="prop">priority</span>:    <span class="type">Priority</span>;
+  <span class="prop">labels</span>:      <span class="type">string</span>[];
+  <span class="prop">assigneeId</span>?: <span class="type">string</span>;
+  <span class="prop">createdAt</span>:   <span class="type">Date</span>;
+  <span class="prop">updatedAt</span>:   <span class="type">Date</span>;
+  <span class="prop">dueDate</span>?:    <span class="type">Date</span>;
+}
+
+<span class="kw">export interface</span> <span class="type">TaskFilter</span> {
+  <span class="prop">status</span>?:   <span class="type">TaskStatus</span>;
+  <span class="prop">priority</span>?: <span class="type">Priority</span>;
+  <span class="prop">search</span>?:   <span class="type">string</span>;
+  <span class="prop">label</span>?:    <span class="type">string</span>;
+}
+
+<span class="kw">export interface</span> <span class="type">TaskState</span> {
+  <span class="prop">tasks</span>:    <span class="type">Task</span>[];
+  <span class="prop">filter</span>:   <span class="type">TaskFilter</span>;
+  <span class="prop">loading</span>:  <span class="type">boolean</span>;
+  <span class="prop">error</span>:    <span class="type">string</span> <span class="op">|</span> <span class="kw">null</span>;
+  <span class="prop">selected</span>: <span class="type">string</span> <span class="op">|</span> <span class="kw">null</span>;
+}</pre>
+    </div>
+
+    <div class="file-viewer">
+      <div class="file-header">
+        <span class="file-name">ws-event.model.ts</span>
+        <span class="file-type ft-ts">TS</span>
+      </div>
+      <pre><span class="cmt">// models/ws-event.model.ts</span>
+
+<span class="kw">export type</span> <span class="type">WsEventType</span> <span class="op">=</span>
+  <span class="op">|</span> <span class="str">'TASK_CREATED'</span>
+  <span class="op">|</span> <span class="str">'TASK_UPDATED'</span>
+  <span class="op">|</span> <span class="str">'TASK_DELETED'</span>
+  <span class="op">|</span> <span class="str">'USER_CONNECTED'</span>;
+
+<span class="kw">export interface</span> <span class="type">WsEvent</span>&lt;<span class="type">T</span> <span class="op">=</span> <span class="kw">unknown</span>&gt; {
+  <span class="prop">type</span>:      <span class="type">WsEventType</span>;
+  <span class="prop">payload</span>:   <span class="type">T</span>;
+  <span class="prop">timestamp</span>: <span class="type">number</span>;
+  <span class="prop">userId</span>:    <span class="type">string</span>;
+}</pre>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ COMPONENTS ═══ -->
+  <div id="panel-components" class="panel">
+    <div class="section-label">Smart Component — task-list.component.ts</div>
+    <div class="file-viewer">
+      <div class="file-header">
+        <span class="file-name">task-list.component.ts</span>
+        <span class="file-type ft-ts">TS</span>
+      </div>
+      <pre><span class="dec">@Component</span>({
+  <span class="prop">selector</span>:    <span class="str">'app-task-list'</span>,
+  <span class="prop">templateUrl</span>: <span class="str">'./task-list.component.html'</span>,
+  <span class="prop">changeDetection</span>: <span class="cls">ChangeDetectionStrategy</span>.OnPush,
+  <span class="prop">imports</span>: [<span class="cls">CommonModule</span>, <span class="cls">TaskItemComponent</span>, <span class="cls">TaskFormComponent</span>],
+})
+<span class="kw">export class</span> <span class="cls">TaskListComponent</span> <span class="kw">implements</span> <span class="cls">OnInit</span>, <span class="cls">OnDestroy</span> {
+  <span class="kw">private readonly</span> <span class="prop">store</span>     <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">Store</span>);
+  <span class="kw">private readonly</span> <span class="prop">wsService</span> <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">WsService</span>);
+  <span class="kw">private readonly</span> <span class="prop">destroy$</span>  <span class="op">=</span> <span class="kw">new</span> <span class="cls">Subject</span>&lt;<span class="kw">void</span>&gt;();
+
+  <span class="cmt">// ── NgRx selectors ──────────────────────────────────</span>
+  <span class="prop">tasks$</span>   <span class="op">=</span> <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">select</span>(<span class="fn">selectFilteredTasks</span>);
+  <span class="prop">loading$</span> <span class="op">=</span> <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">select</span>(<span class="fn">selectLoading</span>);
+  <span class="prop">error$</span>   <span class="op">=</span> <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">select</span>(<span class="fn">selectError</span>);
+
+  <span class="cmt">// ── Signals for local UI state ───────────────────────</span>
+  <span class="prop">searchQuery</span> <span class="op">=</span> <span class="fn">signal</span>(<span class="str">''</span>);
+  <span class="prop">activeFilter</span> <span class="op">=</span> <span class="fn">signal</span>&lt;<span class="type">TaskStatus</span> <span class="op">|</span> <span class="str">'all'</span>&gt;(<span class="str">'all'</span>);
+
+  <span class="prop">filteredCount</span> <span class="op">=</span> <span class="fn">computed</span>(() <span class="op">=&gt;</span>
+    <span class="kw">this</span>.<span class="prop">searchQuery</span>().<span class="fn">length</span> <span class="op">&gt;</span> <span class="num">0</span>
+      <span class="op">?</span> <span class="str">`Showing results for "${this.searchQuery()}"`</span>
+      : <span class="str">'All tasks'</span>
+  );
+
+  <span class="fn">ngOnInit</span>(): <span class="kw">void</span> {
+    <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">dispatch</span>(<span class="fn">loadTasks</span>());
+
+    <span class="cmt">// Real-time sync via WebSocket</span>
+    <span class="kw">this</span>.<span class="prop">wsService</span>.<span class="prop">events$</span>.<span class="fn">pipe</span>(
+      <span class="fn">takeUntil</span>(<span class="kw">this</span>.<span class="prop">destroy$</span>),
+      <span class="fn">filter</span>(<span class="prop">e</span> <span class="op">=&gt;</span> [<span class="str">'TASK_CREATED'</span>, <span class="str">'TASK_UPDATED'</span>, <span class="str">'TASK_DELETED'</span>].<span class="fn">includes</span>(<span class="prop">e</span>.<span class="prop">type</span>))
+    ).<span class="fn">subscribe</span>(<span class="prop">event</span> <span class="op">=&gt;</span>
+      <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">dispatch</span>(<span class="fn">syncTaskFromWs</span>({ event }))
+    );
+  }
+
+  <span class="fn">onToggle</span>(<span class="prop">task</span>: <span class="type">Task</span>): <span class="kw">void</span> {
+    <span class="kw">const</span> <span class="prop">status</span>: <span class="type">TaskStatus</span> <span class="op">=</span>
+      <span class="prop">task</span>.<span class="prop">status</span> <span class="op">===</span> <span class="str">'done'</span> ? <span class="str">'todo'</span> : <span class="str">'done'</span>;
+    <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">dispatch</span>(<span class="fn">updateTask</span>({ <span class="prop">id</span>: <span class="prop">task</span>.<span class="prop">id</span>, <span class="prop">changes</span>: { status } }));
+  }
+
+  <span class="fn">onDelete</span>(<span class="prop">id</span>: <span class="type">string</span>): <span class="kw">void</span> {
+    <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">dispatch</span>(<span class="fn">deleteTask</span>({ id }));
+  }
+
+  <span class="fn">onSearch</span>(<span class="prop">query</span>: <span class="type">string</span>): <span class="kw">void</span> {
+    <span class="kw">this</span>.<span class="prop">searchQuery</span>.<span class="fn">set</span>(<span class="prop">query</span>);
+    <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">dispatch</span>(<span class="fn">setFilter</span>({ <span class="prop">filter</span>: { <span class="prop">search</span>: <span class="prop">query</span> } }));
+  }
+
+  <span class="fn">ngOnDestroy</span>(): <span class="kw">void</span> {
+    <span class="kw">this</span>.<span class="prop">destroy$</span>.<span class="fn">next</span>();
+    <span class="kw">this</span>.<span class="prop">destroy$</span>.<span class="fn">complete</span>();
+  }
+}</pre>
+    </div>
+
+    <div class="file-viewer">
+      <div class="file-header">
+        <span class="file-name">task-list.component.html</span>
+        <span class="file-type ft-html">HTML</span>
+      </div>
+      <pre><span class="kw">&lt;section</span> <span class="prop">class</span><span class="op">=</span><span class="str">"task-container"</span><span class="kw">&gt;</span>
+
+  <span class="kw">&lt;header</span> <span class="prop">class</span><span class="op">=</span><span class="str">"task-header"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;h2&gt;</span>{{ filteredCount() }}<span class="kw">&lt;/h2&gt;</span>   <span class="cmt">&lt;!-- Signal --&gt;</span>
+    <span class="kw">&lt;app-task-form</span> <span class="prop">(addTask)</span><span class="op">=</span><span class="str">"onAdd($event)"</span> <span class="kw">/&gt;</span>
+  <span class="kw">&lt;/header&gt;</span>
+
+  <span class="kw">&lt;div</span> <span class="prop">class</span><span class="op">=</span><span class="str">"filters"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;button</span>
+      <span class="op">*</span><span class="prop">ngFor</span><span class="op">=</span><span class="str">"let f of filters"</span>
+      <span class="kw">[class.active]</span><span class="op">=</span><span class="str">"activeFilter() === f.value"</span>
+      <span class="kw">(click)</span><span class="op">=</span><span class="str">"activeFilter.set(f.value)"</span><span class="kw">&gt;</span>
+      {{ f.label }}
+    <span class="kw">&lt;/button&gt;</span>
+  <span class="kw">&lt;/div&gt;</span>
+
+  <span class="kw">&lt;ng-container</span> <span class="op">*</span><span class="prop">ngIf</span><span class="op">=</span><span class="str">"loading$ | async; else list"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;app-skeleton-loader /&gt;</span>
+  <span class="kw">&lt;/ng-container&gt;</span>
+
+  <span class="kw">&lt;ng-template</span> <span class="prop">#list</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;app-task-item</span>
+      <span class="op">*</span><span class="prop">ngFor</span><span class="op">=</span><span class="str">"let task of tasks$ | async; trackBy: trackById"</span>
+      <span class="kw">[task]</span><span class="op">=</span><span class="str">"task"</span>
+      <span class="kw">(toggle)</span><span class="op">=</span><span class="str">"onToggle(task)"</span>
+      <span class="kw">(delete)</span><span class="op">=</span><span class="str">"onDelete(task.id)"</span>
+    <span class="kw">/&gt;</span>
+  <span class="kw">&lt;/ng-template&gt;</span>
+
+<span class="kw">&lt;/section&gt;</span></pre>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ SERVICES ═══ -->
+  <div id="panel-services" class="panel">
+    <div class="section-label">HTTP Service</div>
+    <div class="file-viewer">
+      <div class="file-header">
+        <span class="file-name">task.service.ts</span>
+        <span class="file-type ft-ts">TS</span>
+      </div>
+      <pre><span class="dec">@Injectable</span>({ <span class="prop">providedIn</span>: <span class="str">'root'</span> })
+<span class="kw">export class</span> <span class="cls">TaskService</span> {
+  <span class="kw">private readonly</span> <span class="prop">http</span> <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">HttpClient</span>);
+  <span class="kw">private readonly</span> <span class="prop">api</span>  <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">API_URL</span>);
+
+  <span class="fn">getAll</span>(<span class="prop">filter</span>?: <span class="type">TaskFilter</span>): <span class="cls">Observable</span>&lt;<span class="type">Task</span>[]&gt; {
+    <span class="kw">const</span> <span class="prop">params</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">HttpParams</span>({ <span class="prop">fromObject</span>: { ...<span class="prop">filter</span> } });
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">http</span>.<span class="fn">get</span>&lt;<span class="type">Task</span>[]&gt;(<span class="str">`${this.api}/tasks`</span>, { params }).<span class="fn">pipe</span>(
+      <span class="fn">map</span>(<span class="prop">tasks</span> <span class="op">=&gt;</span> <span class="prop">tasks</span>.<span class="fn">map</span>(<span class="fn">deserializeTask</span>)),
+      <span class="fn">catchError</span>(<span class="fn">handleApiError</span>)
+    );
+  }
+
+  <span class="fn">create</span>(<span class="prop">dto</span>: <span class="cls">CreateTaskDto</span>): <span class="cls">Observable</span>&lt;<span class="type">Task</span>&gt; {
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">http</span>.<span class="fn">post</span>&lt;<span class="type">Task</span>&gt;(<span class="str">`${this.api}/tasks`</span>, <span class="prop">dto</span>).<span class="fn">pipe</span>(
+      <span class="fn">map</span>(<span class="fn">deserializeTask</span>)
+    );
+  }
+
+  <span class="fn">update</span>(<span class="prop">id</span>: <span class="type">string</span>, <span class="prop">changes</span>: <span class="cls">Partial</span>&lt;<span class="type">Task</span>&gt;): <span class="cls">Observable</span>&lt;<span class="type">Task</span>&gt; {
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">http</span>.<span class="fn">patch</span>&lt;<span class="type">Task</span>&gt;(<span class="str">`${this.api}/tasks/${id}`</span>, <span class="prop">changes</span>).<span class="fn">pipe</span>(
+      <span class="fn">map</span>(<span class="fn">deserializeTask</span>)
+    );
+  }
+
+  <span class="fn">delete</span>(<span class="prop">id</span>: <span class="type">string</span>): <span class="cls">Observable</span>&lt;<span class="kw">void</span>&gt; {
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">http</span>.<span class="fn">delete</span>&lt;<span class="kw">void</span>&gt;(<span class="str">`${this.api}/tasks/${id}`</span>);
+  }
+}</pre>
+    </div>
+
+    <div class="section-label">WebSocket Service</div>
+    <div class="file-viewer">
+      <div class="file-header">
+        <span class="file-name">ws.service.ts</span>
+        <span class="file-type ft-ts">TS</span>
+      </div>
+      <pre><span class="dec">@Injectable</span>({ <span class="prop">providedIn</span>: <span class="str">'root'</span> })
+<span class="kw">export class</span> <span class="cls">WsService</span> <span class="kw">implements</span> <span class="cls">OnDestroy</span> {
+  <span class="kw">private</span> <span class="prop">ws$</span><span class="op">!</span>: <span class="cls">WebSocketSubject</span>&lt;<span class="type">WsEvent</span>&gt;;
+  <span class="kw">private</span> <span class="prop">reconnect$</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">Subject</span>&lt;<span class="kw">void</span>&gt;();
+
+  <span class="prop">events$</span>: <span class="cls">Observable</span>&lt;<span class="type">WsEvent</span>&gt; <span class="op">=</span> <span class="kw">this</span>.<span class="fn">connect</span>().<span class="fn">pipe</span>(
+    <span class="fn">retryWhen</span>(<span class="prop">errors</span> <span class="op">=&gt;</span>
+      <span class="prop">errors</span>.<span class="fn">pipe</span>(<span class="fn">delay</span>(<span class="num">3000</span>), <span class="fn">tap</span>(() <span class="op">=&gt;</span> <span class="fn">console</span>.<span class="fn">warn</span>(<span class="str">'WS reconnecting...'</span>)))
+    ),
+    <span class="fn">shareReplay</span>({ <span class="prop">bufferSize</span>: <span class="num">1</span>, <span class="prop">refCount</span>: <span class="kw">true</span> })
+  );
+
+  <span class="kw">private</span> <span class="fn">connect</span>(): <span class="cls">Observable</span>&lt;<span class="type">WsEvent</span>&gt; {
+    <span class="kw">this</span>.<span class="prop">ws$</span> <span class="op">=</span> <span class="fn">webSocket</span>&lt;<span class="type">WsEvent</span>&gt;({
+      <span class="prop">url</span>:          <span class="str">'wss://api.taskflow.app/ws'</span>,
+      <span class="prop">deserializer</span>: ({ <span class="prop">data</span> }) <span class="op">=&gt;</span> <span class="cls">JSON</span>.<span class="fn">parse</span>(<span class="prop">data</span>) <span class="kw">as</span> <span class="type">WsEvent</span>,
+    });
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">ws$</span>.<span class="fn">asObservable</span>();
+  }
+
+  <span class="fn">send</span>&lt;<span class="type">T</span>&gt;(<span class="prop">type</span>: <span class="type">WsEventType</span>, <span class="prop">payload</span>: <span class="type">T</span>): <span class="kw">void</span> {
+    <span class="kw">this</span>.<span class="prop">ws$</span>.<span class="fn">next</span>({ type, payload, <span class="prop">timestamp</span>: <span class="cls">Date</span>.<span class="fn">now</span>(), <span class="prop">userId</span>: <span class="str">'me'</span> });
+  }
+
+  <span class="fn">ngOnDestroy</span>(): <span class="kw">void</span> { <span class="kw">this</span>.<span class="prop">ws$</span>.<span class="fn">complete</span>(); }
+}</pre>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ NGRX ═══ -->
+  <div id="panel-ngrx" class="panel">
+    <div class="section-label">Actions</div>
+    <div class="file-viewer">
+      <div class="file-header"><span class="file-name">task.actions.ts</span><span class="file-type ft-ts">TS</span></div>
+      <pre><span class="kw">const</span> <span class="prop">src</span> <span class="op">=</span> <span class="str">'[Tasks]'</span>;
+
+<span class="kw">export const</span> <span class="fn">loadTasks</span>          <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Load Tasks`</span>);
+<span class="kw">export const</span> <span class="fn">loadTasksSuccess</span>   <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Load Success`</span>,   <span class="fn">props</span>&lt;{ <span class="prop">tasks</span>: <span class="type">Task</span>[] }&gt;());
+<span class="kw">export const</span> <span class="fn">loadTasksFailure</span>   <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Load Failure`</span>,   <span class="fn">props</span>&lt;{ <span class="prop">error</span>: <span class="type">string</span> }&gt;());
+
+<span class="kw">export const</span> <span class="fn">createTask</span>         <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Create`</span>,         <span class="fn">props</span>&lt;{ <span class="prop">dto</span>: <span class="cls">CreateTaskDto</span> }&gt;());
+<span class="kw">export const</span> <span class="fn">createTaskSuccess</span>  <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Create Success`</span>,  <span class="fn">props</span>&lt;{ <span class="prop">task</span>: <span class="type">Task</span> }&gt;());
+
+<span class="kw">export const</span> <span class="fn">updateTask</span>         <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Update`</span>,         <span class="fn">props</span>&lt;{ <span class="prop">id</span>: <span class="type">string</span>; <span class="prop">changes</span>: <span class="cls">Partial</span>&lt;<span class="type">Task</span>&gt; }&gt;());
+<span class="kw">export const</span> <span class="fn">updateTaskSuccess</span>  <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Update Success`</span>,  <span class="fn">props</span>&lt;{ <span class="prop">task</span>: <span class="type">Task</span> }&gt;());
+
+<span class="kw">export const</span> <span class="fn">deleteTask</span>         <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Delete`</span>,         <span class="fn">props</span>&lt;{ <span class="prop">id</span>: <span class="type">string</span> }&gt;());
+<span class="kw">export const</span> <span class="fn">deleteTaskSuccess</span>  <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Delete Success`</span>,  <span class="fn">props</span>&lt;{ <span class="prop">id</span>: <span class="type">string</span> }&gt;());
+
+<span class="kw">export const</span> <span class="fn">setFilter</span>          <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Set Filter`</span>,      <span class="fn">props</span>&lt;{ <span class="prop">filter</span>: <span class="type">TaskFilter</span> }&gt;());
+<span class="kw">export const</span> <span class="fn">syncTaskFromWs</span>     <span class="op">=</span> <span class="fn">createAction</span>(<span class="str">`${src} Sync WS`</span>,         <span class="fn">props</span>&lt;{ <span class="prop">event</span>: <span class="type">WsEvent</span> }&gt;());</pre>
+    </div>
+
+    <div class="section-label">Reducer + Selectors</div>
+    <div class="file-viewer">
+      <div class="file-header"><span class="file-name">task.reducer.ts</span><span class="file-type ft-ts">TS</span></div>
+      <pre><span class="kw">const</span> <span class="prop">initialState</span>: <span class="type">TaskState</span> <span class="op">=</span> {
+  <span class="prop">tasks</span>: [], <span class="prop">filter</span>: {}, <span class="prop">loading</span>: <span class="kw">false</span>, <span class="prop">error</span>: <span class="kw">null</span>, <span class="prop">selected</span>: <span class="kw">null</span>
+};
+
+<span class="kw">export const</span> <span class="prop">taskReducer</span> <span class="op">=</span> <span class="fn">createReducer</span>(
+  <span class="prop">initialState</span>,
+
+  <span class="fn">on</span>(<span class="fn">loadTasks</span>, <span class="prop">state</span> <span class="op">=&gt;</span> ({ ...<span class="prop">state</span>, <span class="prop">loading</span>: <span class="kw">true</span>, <span class="prop">error</span>: <span class="kw">null</span> })),
+  <span class="fn">on</span>(<span class="fn">loadTasksSuccess</span>, (<span class="prop">state</span>, { <span class="prop">tasks</span> }) <span class="op">=&gt;</span> ({
+    ...<span class="prop">state</span>, <span class="prop">tasks</span>, <span class="prop">loading</span>: <span class="kw">false</span>
+  })),
+  <span class="fn">on</span>(<span class="fn">loadTasksFailure</span>, (<span class="prop">state</span>, { <span class="prop">error</span> }) <span class="op">=&gt;</span> ({
+    ...<span class="prop">state</span>, <span class="prop">error</span>, <span class="prop">loading</span>: <span class="kw">false</span>
+  })),
+
+  <span class="fn">on</span>(<span class="fn">createTaskSuccess</span>, (<span class="prop">state</span>, { <span class="prop">task</span> }) <span class="op">=&gt;</span> ({
+    ...<span class="prop">state</span>, <span class="prop">tasks</span>: [<span class="prop">task</span>, ...<span class="prop">state</span>.<span class="prop">tasks</span>]
+  })),
+
+  <span class="fn">on</span>(<span class="fn">updateTaskSuccess</span>, (<span class="prop">state</span>, { <span class="prop">task</span> }) <span class="op">=&gt;</span> ({
+    ...<span class="prop">state</span>,
+    <span class="prop">tasks</span>: <span class="prop">state</span>.<span class="prop">tasks</span>.<span class="fn">map</span>(<span class="prop">t</span> <span class="op">=&gt;</span> <span class="prop">t</span>.<span class="prop">id</span> <span class="op">===</span> <span class="prop">task</span>.<span class="prop">id</span> ? <span class="prop">task</span> : <span class="prop">t</span>)
+  })),
+
+  <span class="fn">on</span>(<span class="fn">deleteTaskSuccess</span>, (<span class="prop">state</span>, { <span class="prop">id</span> }) <span class="op">=&gt;</span> ({
+    ...<span class="prop">state</span>,
+    <span class="prop">tasks</span>: <span class="prop">state</span>.<span class="prop">tasks</span>.<span class="fn">filter</span>(<span class="prop">t</span> <span class="op">=&gt;</span> <span class="prop">t</span>.<span class="prop">id</span> <span class="op">!==</span> <span class="prop">id</span>)
+  })),
+
+  <span class="fn">on</span>(<span class="fn">setFilter</span>, (<span class="prop">state</span>, { <span class="prop">filter</span> }) <span class="op">=&gt;</span> ({
+    ...<span class="prop">state</span>, <span class="prop">filter</span>: { ...<span class="prop">state</span>.<span class="prop">filter</span>, ...<span class="prop">filter</span> }
+  }))
+);
+
+<span class="cmt">// ── Selectors ──────────────────────────────────────────────</span>
+<span class="kw">const</span> <span class="prop">selectFeature</span> <span class="op">=</span> <span class="fn">createFeatureSelector</span>&lt;<span class="type">TaskState</span>&gt;(<span class="str">'tasks'</span>);
+
+<span class="kw">export const</span> <span class="fn">selectAllTasks</span>  <span class="op">=</span> <span class="fn">createSelector</span>(<span class="prop">selectFeature</span>, <span class="prop">s</span> <span class="op">=&gt;</span> <span class="prop">s</span>.<span class="prop">tasks</span>);
+<span class="kw">export const</span> <span class="fn">selectFilter</span>    <span class="op">=</span> <span class="fn">createSelector</span>(<span class="prop">selectFeature</span>, <span class="prop">s</span> <span class="op">=&gt;</span> <span class="prop">s</span>.<span class="prop">filter</span>);
+<span class="kw">export const</span> <span class="fn">selectLoading</span>   <span class="op">=</span> <span class="fn">createSelector</span>(<span class="prop">selectFeature</span>, <span class="prop">s</span> <span class="op">=&gt;</span> <span class="prop">s</span>.<span class="prop">loading</span>);
+<span class="kw">export const</span> <span class="fn">selectError</span>     <span class="op">=</span> <span class="fn">createSelector</span>(<span class="prop">selectFeature</span>, <span class="prop">s</span> <span class="op">=&gt;</span> <span class="prop">s</span>.<span class="prop">error</span>);
+
+<span class="kw">export const</span> <span class="fn">selectFilteredTasks</span> <span class="op">=</span> <span class="fn">createSelector</span>(
+  <span class="fn">selectAllTasks</span>, <span class="fn">selectFilter</span>,
+  (<span class="prop">tasks</span>, <span class="prop">filter</span>) <span class="op">=&gt;</span> <span class="prop">tasks</span>.<span class="fn">filter</span>(<span class="prop">t</span> <span class="op">=&gt;</span> {
+    <span class="kw">if</span> (<span class="prop">filter</span>.<span class="prop">status</span>   <span class="op">&amp;&amp;</span> <span class="prop">t</span>.<span class="prop">status</span>   <span class="op">!==</span> <span class="prop">filter</span>.<span class="prop">status</span>)   <span class="kw">return false</span>;
+    <span class="kw">if</span> (<span class="prop">filter</span>.<span class="prop">priority</span> <span class="op">&amp;&amp;</span> <span class="prop">t</span>.<span class="prop">priority</span> <span class="op">!==</span> <span class="prop">filter</span>.<span class="prop">priority</span>) <span class="kw">return false</span>;
+    <span class="kw">if</span> (<span class="prop">filter</span>.<span class="prop">search</span>)
+      <span class="kw">return</span> <span class="prop">t</span>.<span class="prop">title</span>.<span class="fn">toLowerCase</span>().<span class="fn">includes</span>(<span class="prop">filter</span>.<span class="prop">search</span>.<span class="fn">toLowerCase</span>());
+    <span class="kw">return true</span>;
+  })
+);</pre>
+    </div>
+
+    <div class="section-label">Effects</div>
+    <div class="file-viewer">
+      <div class="file-header"><span class="file-name">task.effects.ts</span><span class="file-type ft-ts">TS</span></div>
+      <pre><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="cls">TaskEffects</span> {
+  <span class="kw">private</span> <span class="prop">actions$</span>     <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">Actions</span>);
+  <span class="kw">private</span> <span class="prop">taskService</span>  <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">TaskService</span>);
+
+  <span class="prop">loadTasks$</span> <span class="op">=</span> <span class="fn">createEffect</span>(() <span class="op">=&gt;</span>
+    <span class="kw">this</span>.<span class="prop">actions$</span>.<span class="fn">pipe</span>(
+      <span class="fn">ofType</span>(<span class="fn">loadTasks</span>),
+      <span class="fn">switchMap</span>(() <span class="op">=&gt;</span>
+        <span class="kw">this</span>.<span class="prop">taskService</span>.<span class="fn">getAll</span>().<span class="fn">pipe</span>(
+          <span class="fn">map</span>(<span class="prop">tasks</span> <span class="op">=&gt;</span> <span class="fn">loadTasksSuccess</span>({ tasks })),
+          <span class="fn">catchError</span>(<span class="prop">err</span> <span class="op">=&gt;</span> <span class="fn">of</span>(<span class="fn">loadTasksFailure</span>({ <span class="prop">error</span>: <span class="prop">err</span>.<span class="prop">message</span> })))
+        )
+      )
+    )
+  );
+
+  <span class="prop">createTask$</span> <span class="op">=</span> <span class="fn">createEffect</span>(() <span class="op">=&gt;</span>
+    <span class="kw">this</span>.<span class="prop">actions$</span>.<span class="fn">pipe</span>(
+      <span class="fn">ofType</span>(<span class="fn">createTask</span>),
+      <span class="fn">mergeMap</span>(({ <span class="prop">dto</span> }) <span class="op">=&gt;</span>
+        <span class="kw">this</span>.<span class="prop">taskService</span>.<span class="fn">create</span>(<span class="prop">dto</span>).<span class="fn">pipe</span>(
+          <span class="fn">map</span>(<span class="prop">task</span> <span class="op">=&gt;</span> <span class="fn">createTaskSuccess</span>({ task })),
+          <span class="fn">catchError</span>(<span class="prop">err</span> <span class="op">=&gt;</span> <span class="fn">of</span>(<span class="fn">loadTasksFailure</span>({ <span class="prop">error</span>: <span class="prop">err</span>.<span class="prop">message</span> })))
+        )
+      )
+    )
+  );
+
+  <span class="prop">updateTask$</span> <span class="op">=</span> <span class="fn">createEffect</span>(() <span class="op">=&gt;</span>
+    <span class="kw">this</span>.<span class="prop">actions$</span>.<span class="fn">pipe</span>(
+      <span class="fn">ofType</span>(<span class="fn">updateTask</span>),
+      <span class="fn">concatMap</span>(({ <span class="prop">id</span>, <span class="prop">changes</span> }) <span class="op">=&gt;</span>
+        <span class="kw">this</span>.<span class="prop">taskService</span>.<span class="fn">update</span>(<span class="prop">id</span>, <span class="prop">changes</span>).<span class="fn">pipe</span>(
+          <span class="fn">map</span>(<span class="prop">task</span> <span class="op">=&gt;</span> <span class="fn">updateTaskSuccess</span>({ task })),
+          <span class="fn">catchError</span>(<span class="prop">err</span> <span class="op">=&gt;</span> <span class="fn">of</span>(<span class="fn">loadTasksFailure</span>({ <span class="prop">error</span>: <span class="prop">err</span>.<span class="prop">message</span> })))
+        )
+      )
+    )
+  );
+}</pre>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ SIGNALS ═══ -->
+  <div id="panel-signals" class="panel">
+    <div class="section-label">Angular Signals — локальный UI-стейт</div>
+    <div class="file-viewer">
+      <div class="file-header"><span class="file-name">task-filter.component.ts</span><span class="file-type ft-ts">TS</span></div>
+      <pre><span class="dec">@Component</span>({
+  <span class="prop">selector</span>: <span class="str">'app-task-filter'</span>,
+  <span class="prop">changeDetection</span>: <span class="cls">ChangeDetectionStrategy</span>.OnPush,
+  <span class="prop">template</span>: <span class="str">`
+    &lt;div class="filter-bar"&gt;
+      &lt;input [value]="search()" (input)="onSearch($event)" /&gt;
+      &lt;span&gt;Showing: {{ resultLabel() }}&lt;/span&gt;
+    &lt;/div&gt;
+  `</span>
+})
+<span class="kw">export class</span> <span class="cls">TaskFilterComponent</span> {
+  <span class="kw">private readonly</span> <span class="prop">store</span> <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">Store</span>);
+
+  <span class="cmt">// Локальный сигнал — не нужен NgRx overhead</span>
+  <span class="prop">search</span> <span class="op">=</span> <span class="fn">signal</span>(<span class="str">''</span>);
+
+  <span class="cmt">// Derived signal через toSignal() из Store Observable</span>
+  <span class="prop">taskCount</span> <span class="op">=</span> <span class="fn">toSignal</span>(
+    <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">select</span>(<span class="fn">selectFilteredTasks</span>).<span class="fn">pipe</span>(<span class="fn">map</span>(<span class="prop">t</span> <span class="op">=&gt;</span> <span class="prop">t</span>.<span class="prop">length</span>)),
+    { <span class="prop">initialValue</span>: <span class="num">0</span> }
+  );
+
+  <span class="cmt">// Вычисляемый сигнал без лишних подписок</span>
+  <span class="prop">resultLabel</span> <span class="op">=</span> <span class="fn">computed</span>(() <span class="op">=&gt;</span>
+    <span class="kw">this</span>.<span class="prop">search</span>() <span class="op">?</span>
+      <span class="str">`"${this.search()}" — ${this.taskCount()} results`</span> :
+      <span class="str">`All tasks (${this.taskCount()})`</span>
+  );
+
+  <span class="fn">onSearch</span>(<span class="prop">e</span>: <span class="cls">Event</span>): <span class="kw">void</span> {
+    <span class="kw">const</span> <span class="prop">query</span> <span class="op">=</span> (<span class="prop">e</span>.<span class="prop">target</span> <span class="kw">as</span> <span class="cls">HTMLInputElement</span>).<span class="prop">value</span>;
+    <span class="kw">this</span>.<span class="prop">search</span>.<span class="fn">set</span>(<span class="prop">query</span>);   <span class="cmt">// обновляем signal</span>
+
+    <span class="cmt">// Debounce через RxJS, чтобы не спамить Store</span>
+    <span class="kw">this</span>.<span class="prop">store</span>.<span class="fn">dispatch</span>(<span class="fn">setFilter</span>({ <span class="prop">filter</span>: { <span class="prop">search</span>: <span class="prop">query</span> } }));
+  }
+}</pre>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ TESTS ═══ -->
+  <div id="panel-tests" class="panel">
+    <div class="section-label">Reducer Unit Test</div>
+    <div class="file-viewer">
+      <div class="file-header"><span class="file-name">task.reducer.spec.ts</span><span class="file-type ft-spec">SPEC</span></div>
+      <pre><span class="fn">describe</span>(<span class="str">'taskReducer'</span>, () <span class="op">=&gt;</span> {
+
+  <span class="fn">it</span>(<span class="str">'should return initial state'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">state</span> <span class="op">=</span> <span class="fn">taskReducer</span>(<span class="kw">undefined</span>, { <span class="prop">type</span>: <span class="str">'@init'</span> });
+    <span class="fn">expect</span>(<span class="prop">state</span>.<span class="prop">tasks</span>).<span class="fn">toEqual</span>([]);
+    <span class="fn">expect</span>(<span class="prop">state</span>.<span class="prop">loading</span>).<span class="fn">toBe</span>(<span class="kw">false</span>);
+  });
+
+  <span class="fn">it</span>(<span class="str">'should set loading on loadTasks'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">state</span> <span class="op">=</span> <span class="fn">taskReducer</span>(<span class="kw">undefined</span>, <span class="fn">loadTasks</span>());
+    <span class="fn">expect</span>(<span class="prop">state</span>.<span class="prop">loading</span>).<span class="fn">toBe</span>(<span class="kw">true</span>);
+  });
+
+  <span class="fn">it</span>(<span class="str">'should populate tasks on success'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">tasks</span>: <span class="type">Task</span>[] <span class="op">=</span> [<span class="fn">createMockTask</span>()];
+    <span class="kw">const</span> <span class="prop">state</span> <span class="op">=</span> <span class="fn">taskReducer</span>(<span class="kw">undefined</span>, <span class="fn">loadTasksSuccess</span>({ tasks }));
+    <span class="fn">expect</span>(<span class="prop">state</span>.<span class="prop">tasks</span>).<span class="fn">toHaveLength</span>(<span class="num">1</span>);
+    <span class="fn">expect</span>(<span class="prop">state</span>.<span class="prop">loading</span>).<span class="fn">toBe</span>(<span class="kw">false</span>);
+  });
+
+  <span class="fn">it</span>(<span class="str">'should remove task on deleteTaskSuccess'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">task</span> <span class="op">=</span> <span class="fn">createMockTask</span>();
+    <span class="kw">const</span> <span class="prop">loaded</span> <span class="op">=</span> <span class="fn">taskReducer</span>(<span class="kw">undefined</span>, <span class="fn">loadTasksSuccess</span>({ <span class="prop">tasks</span>: [<span class="prop">task</span>] }));
+    <span class="kw">const</span> <span class="prop">state</span>  <span class="op">=</span> <span class="fn">taskReducer</span>(<span class="prop">loaded</span>, <span class="fn">deleteTaskSuccess</span>({ <span class="prop">id</span>: <span class="prop">task</span>.<span class="prop">id</span> }));
+    <span class="fn">expect</span>(<span class="prop">state</span>.<span class="prop">tasks</span>).<span class="fn">toHaveLength</span>(<span class="num">0</span>);
+  });
+});
+
+<span class="cmt">// ── Selector test ─────────────────────────────────────────</span>
+<span class="fn">describe</span>(<span class="str">'selectFilteredTasks'</span>, () <span class="op">=&gt;</span> {
+  <span class="fn">it</span>(<span class="str">'should filter by status'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">state</span> = {
+      <span class="prop">tasks</span>:   [
+        <span class="fn">createMockTask</span>({ <span class="prop">status</span>: <span class="str">'todo'</span> }),
+        <span class="fn">createMockTask</span>({ <span class="prop">status</span>: <span class="str">'done'</span> })
+      ],
+      <span class="prop">filter</span>:  { <span class="prop">status</span>: <span class="str">'done'</span> <span class="kw">as</span> <span class="type">TaskStatus</span> },
+      <span class="prop">loading</span>: <span class="kw">false</span>, <span class="prop">error</span>: <span class="kw">null</span>, <span class="prop">selected</span>: <span class="kw">null</span>
+    };
+    <span class="kw">const</span> <span class="prop">result</span> <span class="op">=</span> <span class="fn">selectFilteredTasks</span>.<span class="fn">projector</span>(<span class="prop">state</span>.<span class="prop">tasks</span>, <span class="prop">state</span>.<span class="prop">filter</span>);
+    <span class="fn">expect</span>(<span class="prop">result</span>).<span class="fn">toHaveLength</span>(<span class="num">1</span>);
+    <span class="fn">expect</span>(<span class="prop">result</span>[<span class="num">0</span>].<span class="prop">status</span>).<span class="fn">toBe</span>(<span class="str">'done'</span>);
+  });
+});</pre>
+    </div>
+
+    <div class="section-label">Service Test with HttpClientTestingModule</div>
+    <div class="file-viewer">
+      <div class="file-header"><span class="file-name">task.service.spec.ts</span><span class="file-type ft-spec">SPEC</span></div>
+      <pre><span class="fn">describe</span>(<span class="str">'TaskService'</span>, () <span class="op">=&gt;</span> {
+  <span class="kw">let</span> <span class="prop">service</span>: <span class="cls">TaskService</span>;
+  <span class="kw">let</span> <span class="prop">http</span>: <span class="cls">HttpTestingController</span>;
+
+  <span class="fn">beforeEach</span>(() <span class="op">=&gt;</span> {
+    <span class="cls">TestBed</span>.<span class="fn">configureTestingModule</span>({
+      <span class="prop">providers</span>: [
+        <span class="cls">TaskService</span>,
+        { <span class="prop">provide</span>: <span class="cls">API_URL</span>, <span class="prop">useValue</span>: <span class="str">'https://api.test'</span> },
+        <span class="fn">provideHttpClientTesting</span>(),
+      ]
+    });
+    <span class="prop">service</span> <span class="op">=</span> <span class="cls">TestBed</span>.<span class="fn">inject</span>(<span class="cls">TaskService</span>);
+    <span class="prop">http</span>    <span class="op">=</span> <span class="cls">TestBed</span>.<span class="fn">inject</span>(<span class="cls">HttpTestingController</span>);
+  });
+
+  <span class="fn">afterEach</span>(() <span class="op">=&gt;</span> <span class="prop">http</span>.<span class="fn">verify</span>());
+
+  <span class="fn">it</span>(<span class="str">'should GET /tasks'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">mock</span>: <span class="type">Task</span>[] <span class="op">=</span> [<span class="fn">createMockTask</span>()];
+    <span class="prop">service</span>.<span class="fn">getAll</span>().<span class="fn">subscribe</span>(<span class="prop">tasks</span> <span class="op">=&gt;</span>
+      <span class="fn">expect</span>(<span class="prop">tasks</span>).<span class="fn">toEqual</span>(<span class="prop">mock</span>)
+    );
+    <span class="prop">http</span>.<span class="fn">expectOne</span>(<span class="str">'https://api.test/tasks'</span>).<span class="fn">flush</span>(<span class="prop">mock</span>);
+  });
+
+  <span class="fn">it</span>(<span class="str">'should POST to create task'</span>, () <span class="op">=&gt;</span> {
+    <span class="kw">const</span> <span class="prop">dto</span>: <span class="cls">CreateTaskDto</span> <span class="op">=</span> { <span class="prop">title</span>: <span class="str">'New'</span>, <span class="prop">priority</span>: <span class="str">'high'</span> };
+    <span class="kw">const</span> <span class="prop">mock</span> <span class="op">=</span> <span class="fn">createMockTask</span>(<span class="prop">dto</span>);
+    <span class="prop">service</span>.<span class="fn">create</span>(<span class="prop">dto</span>).<span class="fn">subscribe</span>(<span class="prop">t</span> <span class="op">=&gt;</span> <span class="fn">expect</span>(<span class="prop">t</span>.<span class="prop">title</span>).<span class="fn">toBe</span>(<span class="str">'New'</span>));
+    <span class="kw">const</span> <span class="prop">req</span> <span class="op">=</span> <span class="prop">http</span>.<span class="fn">expectOne</span>(<span class="str">'https://api.test/tasks'</span>);
+    <span class="fn">expect</span>(<span class="prop">req</span>.<span class="prop">request</span>.<span class="prop">method</span>).<span class="fn">toBe</span>(<span class="str">'POST'</span>);
+    <span class="prop">req</span>.<span class="fn">flush</span>(<span class="prop">mock</span>);
+  });
+});</pre>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── TAB SWITCHING ───────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const panels = ['overview','demo','models','components','services','ngrx','signals','tests'];
+    t.classList.toggle('active', panels[i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.toggle('active', p.id === `panel-${name}`);
+  });
+  if (name === 'demo') renderTasks();
+}
+
+// ── DEMO TASK MANAGER ───────────────────────────────────────
+const TASKS = [
+  { id:1, text:'Setup NgRx store with task actions', priority:'high', done:false, date:'Today' },
+  { id:2, text:'Implement WebSocket service with reconnect', priority:'high', done:false, date:'Today' },
+  { id:3, text:'Write unit tests for reducer', priority:'mid', done:false, date:'Mar 11' },
+  { id:4, text:'Add Angular Signals for UI state', priority:'mid', done:true, date:'Mar 9' },
+  { id:5, text:'Configure RxJS operators in effects', priority:'low', done:false, date:'Mar 12' },
+];
+
+let filter = 'all';
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  if (!list) return;
+  const visible = TASKS.filter(t =>
+    filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+  );
+  list.innerHTML = visible.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})">
+      <div class="task-check">${t.done ? '✓' : ''}</div>
+      <span class="task-text">${t.text}</span>
+      <div class="task-priority pri-${t.priority === 'high' ? 'high' : t.priority === 'mid' ? 'mid' : 'low'}"></div>
+      <span class="task-meta">${t.date}</span>
+    </div>
+  `).join('');
+}
+
+function toggleTask(id) {
+  const t = TASKS.find(x => x.id === id);
+  if (t) { t.done = !t.done; renderTasks(); }
+}
+
+function addTask() {
+  const inp = document.getElementById('newTask');
+  if (!inp || !inp.value.trim()) return;
+  TASKS.unshift({ id: Date.now(), text: inp.value.trim(), priority:'mid', done:false, date:'Today' });
+  inp.value = '';
+  renderTasks();
+}
+
+function setFilter(btn, val) {
+  filter = val;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+</script>
+</body>
+</html>
